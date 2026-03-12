@@ -1,0 +1,123 @@
+<!-- Plugin Configuration File: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <!-- Unique identifier of the plugin. It should be FQN, cannot be changed between the plugin versions. -->
+    <id>com.github.mustcodeal.rustydesignpatterns.RustyDesignPatterns</id>
+
+    <!-- Public plugin name should be written in Title Case.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
+    <name>RustyDesignPatterns</name>
+
+    <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
+    <vendor url="https://github.com/mustcodeal">mustcodeal</vendor>
+
+    <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
+    <description><![CDATA[
+        <h2>Rusty Design Patterns</h2>
+        <p>Scans Rust code for opportunities to apply idiomatic design patterns and flags common
+        anti-patterns. Based on <a href="https://rust-unofficial.github.io/patterns/">Rust Design Patterns</a>.</p>
+        <h3>Features</h3>
+        <ul>
+            <li><b>Pattern inspections</b> — detects code that can be refactored into Builder, Newtype, Default trait, and borrowed-type idioms</li>
+            <li><b>Anti-pattern inspections</b> — flags <code>#[deny(warnings)]</code>, unnecessary <code>.clone()</code>, and Deref polymorphism</li>
+            <li><b>Pattern generation</b> — insert Builder, Newtype, TypeState, Strategy, Command, RAII Guard, Visitor, Fold, and more via action or tool window</li>
+            <li><b>Pattern catalog tool window</b> — browse, preview, and insert design patterns</li>
+        </ul>
+    ]]></description>
+
+    <!-- Product and plugin compatibility requirements.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.lsp</depends>
+
+    <depends>com.jetbrains.rust</depends>
+
+    <resource-bundle>messages.MyMessageBundle</resource-bundle>
+
+    <!-- Extensions defined by the plugin.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Tool window: Pattern Catalog -->
+        <toolWindow id="MyToolWindow"
+                    factoryClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.MyToolWindowFactory"
+                    icon="AllIcons.Toolwindows.ToolWindowPalette"/>
+
+        <!-- Inspection group for design pattern suggestions -->
+        <inspectionToolProvider implementation="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.RustPatternsInspectionProvider"/>
+
+        <!-- Pattern inspections -->
+        <localInspection
+            language="Rust"
+            groupName="Rust Design Patterns"
+            shortName="RsBorrowedTypes"
+            displayName="Use borrowed types for arguments"
+            enabledByDefault="true"
+            level="WEAK WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.patterns.BorrowedTypesInspection"/>
+
+        <localInspection
+            language="Rust"
+            groupName="Rust Design Patterns"
+            shortName="RsBuilderPattern"
+            displayName="Builder pattern opportunity"
+            enabledByDefault="true"
+            level="WEAK WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.patterns.BuilderPatternInspection"/>
+
+        <localInspection
+            language="Rust"
+            groupName="Rust Design Patterns"
+            shortName="RsNewtypePattern"
+            displayName="Newtype pattern opportunity"
+            enabledByDefault="true"
+            level="WEAK WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.patterns.NewtypeInspection"/>
+
+        <localInspection
+            language="Rust"
+            groupName="Rust Design Patterns"
+            shortName="RsMissingDefaultImpl"
+            displayName="Missing Default impl for constructor"
+            enabledByDefault="true"
+            level="WEAK WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.patterns.MissingDefaultImplInspection"/>
+
+        <!-- Anti-pattern inspections -->
+        <localInspection
+            language="Rust"
+            groupName="Rust Anti-patterns"
+            shortName="RsDenyWarnings"
+            displayName="#[deny(warnings)] antipattern"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.antipatterns.DenyWarningsInspection"/>
+
+        <localInspection
+            language="Rust"
+            groupName="Rust Anti-patterns"
+            shortName="RsCloneAbuse"
+            displayName="Potential clone() to satisfy borrow checker"
+            enabledByDefault="false"
+            level="INFORMATION"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.antipatterns.CloneAbuseInspection"/>
+
+        <localInspection
+            language="Rust"
+            groupName="Rust Anti-patterns"
+            shortName="RsDerefPolymorphism"
+            displayName="Deref polymorphism antipattern"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.inspections.antipatterns.DerefPolymorphismInspection"/>
+    </extensions>
+
+    <actions>
+        <!-- Generate Rust Pattern action in Code menu and Generate popup -->
+        <action id="RustyDesignPatterns.GeneratePattern"
+                class="com.github.mustcodeal.rustydesignpatterns.rustydesignpatterns.generators.GenerateRustPatternAction"
+                text="Generate Rust Pattern…"
+                description="Insert a Rust design pattern template at the caret">
+            <add-to-group group-id="GenerateGroup" anchor="last"/>
+            <add-to-group group-id="CodeMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
